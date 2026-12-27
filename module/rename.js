@@ -1,7 +1,8 @@
+var PluginError = require('plugin-error');
 var through = require('../library/through');
 
 /**
- * ×¢²áÀ©Õ¹Ä£¿é
+ * æ³¨å†Œæ‰©å±•æ¨¡å—
  */
 
 module.exports = function(name, callback) {
@@ -13,12 +14,12 @@ module.exports = function(name, callback) {
         }
 
         if (file.isStream()) {
-            return this.emit('error', pluginError('Streaming not supported'));
+            throw new PluginError('gulp-webox-rename', 'Streaming not supported');
         }
 
         file.path = file.path.replace(/[^\/\\]+$/, name);
         
-        this.emit('data', file);
+        this.push(file);
 
     }
 

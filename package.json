@@ -18,10 +18,10 @@
     "avalon"
   ],
   "dependencies": {
-    "gulp-util": "^3.0.1"
+    "plugin-error": "^2.0.1"
   },
   "engines": {
-    "node": ">= 0.9"
+    "node": ">=22"
   },
   "license": "MIT",
   "main": "index.js",
@@ -31,5 +31,11 @@
   "readme": "ERROR: No README data found!",
   "bugs": {
     "url": "https://github.com/anrip/gulp-webox/issues"
+  },
+  "devDependencies": {
+    "vinyl": "^3.0.1"
+  },
+  "scripts": {
+    "test": "node --test"
   }
 }
