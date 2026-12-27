@@ -1,6 +1,7 @@
 var fs      = require('fs');
 var path    = require('path');
-var gutil   = require('gulp-util');
+var PluginError = require('plugin-error');
+var EOL = require('node:os').EOL;
 var through = require('../library/through');
 
 var asset = {
@@ -9,7 +10,7 @@ var asset = {
 };
 
 /**
- * »ñÈ¡ÎÄ¼şÄÚÈİ
+ * è·å–æ–‡ä»¶å†…å®¹
  */
 
 function readFile(name, dirname) {
@@ -18,15 +19,15 @@ function readFile(name, dirname) {
 }
 
 /**
- * ´´½¨´íÎóĞÅÏ¢
+ * åˆ›å»ºé”™è¯¯ä¿¡æ¯
  */
 
-function pluginError(file, message) {
-    return new gutil.PluginError('gulp-xmerge-vhtml', message);
+function pluginError(message) {
+    return new PluginError('gulp-xmerge-vhtml', message);
 }
 
 /**
- * ×¢²áÀ©Õ¹Ä£¿é
+ * æ³¨å†Œæ‰©å±•æ¨¡å—
  */
 
 module.exports = function(option) {
@@ -34,7 +35,7 @@ module.exports = function(option) {
     option = option || {};
 
     if (typeof option.newline !== 'string') {
-        option.newline = gutil.linefeed;
+        option.newline = EOL;
     }
 
     var first, cache = [];
@@ -46,13 +47,13 @@ module.exports = function(option) {
         }
 
         if (file.isStream()) {
-            return this.emit('error', pluginError('Streaming not supported'));
+            throw pluginError('Streaming not supported');
         }
 
-        //Ê×´ÎÔËĞĞÊ±Éè¶¨
+        //é¦–æ¬¡è¿è¡Œæ—¶è®¾å®š
         first || (first = file);
 
-        //Ó¦ÓÃµ½×¢²áÄ£°å
+        //åº”ç”¨åˆ°æ³¨å†Œæ¨¡æ¿
         var code = asset.template1
             .replace('{{name}}', file.relative.replace(/\\/g, '/'))
             .replace('{{content}}', function() {
@@ -61,27 +62,28 @@ module.exports = function(option) {
             })
         ;
 
-        //±£´æµ½ÄÚÈİÁĞ±í
+        //ä¿å­˜åˆ°å†…å®¹åˆ—è¡¨
         cache.push(code);
 
     }
 
     function endStream() {
 
-        //Ó¦ÓÃµ½È«¾ÖÄ£°å
+        if (!first) return;
+
+        //åº”ç”¨åˆ°å…¨å±€æ¨¡æ¿
         var code = asset.template2
             .replace(/{{register}}/g, function() {
                 return cache.join(option.newline)
             })
         ;
 
-        //´´½¨È«ĞÂÎÄ¼şÁ÷
+        //åˆ›å»ºå…¨æ–°æ–‡ä»¶æµ
         var file = first.clone({contents: false});
-        file.contents = new Buffer(code);
+        file.contents = Buffer.from(code);
 
-        //×¢²áµ½µ±Ç°ÈÎÎñ
-        this.emit('data', file);
-        this.emit('end');
+        //æ³¨å†Œåˆ°å½“å‰ä»»åŠ¡
+        this.push(file);
 
     }
 

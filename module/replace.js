@@ -1,7 +1,8 @@
+var PluginError = require('plugin-error');
 var through = require('../library/through');
 
 /**
- * ◊¢≤·¿©’πƒ£øÈ
+ * Ê≥®ÂÜåÊâ©Â±ïÊ®°Âùó
  */
 
 module.exports = function(expr, callback) {
@@ -13,7 +14,7 @@ module.exports = function(expr, callback) {
         }
 
         if (file.isStream()) {
-            return this.emit('error', pluginError('Streaming not supported'));
+            throw new PluginError('gulp-webox-replace', 'Streaming not supported');
         }
         
         var code;
@@ -21,9 +22,9 @@ module.exports = function(expr, callback) {
         code = file.contents.toString();
         code = code.replace(expr, callback);
 
-        file.contents = new Buffer(code);
+        file.contents = Buffer.from(code);
         
-        this.emit('data', file);
+        this.push(file);
 
     }
 
